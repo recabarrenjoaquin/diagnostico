@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diagnóstico de Resiliencia Operacional</title>
+<meta name="description" content="Diagnóstico de seguridad y continuidad operacional TI para empresas chilenas. Tesis MBA, Universidad de Chile.">
+<meta property="og:title" content="¿Su empresa resistiría una caída de sus sistemas?">
+<meta property="og:description" content="Diagnóstico de 5 minutos sobre seguridad y continuidad TI. Tesis MBA, Universidad de Chile.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: una sola columna de lectura, en cuatro pantallas que avanzan como una conversación con el gerente */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#14213a; --muted:#56627a; --line:#d9dee7;
+  --accent:#1f3a66; --accent-fg:#ffffff; --gold:#b9852a;
+  --ok:#2f7a4f; --ok-bg:#e6f2ea; --bad:#b4442f; --bad-bg:#f8e9e5; --warn:#8a6a1c; --warn-bg:#f6efdc;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1520; --surface:#172030; --fg:#e8ecf3; --muted:#9aa6ba; --line:#2a3546;
+  --accent:#8fb0e6; --accent-fg:#0f1520; --gold:#d9a84c;
+  --ok:#7cc79a; --ok-bg:#16301f; --bad:#ec8f7c; --bad-bg:#3a1d17; --warn:#e2c06d; --warn-bg:#352b12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1520; --surface:#172030; --fg:#e8ecf3; --muted:#9aa6ba; --line:#2a3546;
+  --accent:#8fb0e6; --accent-fg:#0f1520; --gold:#d9a84c;
+  --ok:#7cc79a; --ok-bg:#16301f; --bad:#ec8f7c; --bad-bg:#3a1d17; --warn:#e2c06d; --warn-bg:#352b12; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,38px)}
+h2{font-size:24px}
+h3{font-size:19px}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.muted{color:var(--muted)}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.steps span.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.steps span.done{color:var(--fg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.hook{font-family:var(--display);font-size:22px;line-height:1.35}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:12px 20px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.block{display:flex;flex-direction:column;gap:12px}
+.block-head{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:2px solid var(--fg)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.q p{font-weight:500}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:6px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .25s}
+.big{font-family:var(--display);font-size:clamp(30px,6vw,44px);line-height:1.1}
+.impacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.impacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.imp{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.imp b{font-size:14px}
+.imp .lvl{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;align-self:flex-start}
+.lvl.alta{background:var(--bad-bg);color:var(--bad)} .lvl.media{background:var(--warn-bg);color:var(--warn)} .lvl.baja{background:var(--ok-bg);color:var(--ok)}
+.imp small{color:var(--muted);font-variant-numeric:tabular-nums}
+.gap{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.gap:last-child{border-bottom:0}
+.gap .name{font-weight:600}
+.gap .risk{color:var(--bad)}
+.gap .fix{color:var(--ok)}
+.gap .use{color:var(--fg)}
+ol.chain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+ol.chain li{display:list-item}
+ol.chain li b,ol.chain li span,ol.chain li em{display:block}
+ol.chain li span{margin-block:2px}
+ol.chain li::marker{font-weight:600;color:var(--gold)}
+ol.chain em{font-style:normal;font-size:14px;color:var(--ok)}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.gap p{margin:0}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);padding-block:12px}
+.lvl.alta,.lvl.media,.lvl.baja{font-variant-numeric:tabular-nums}
+.tag{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fact{font-size:14px;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
+.offer{border:2px solid var(--accent)}
+.price{font-family:var(--display);font-size:28px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:500}
+input[type=number],input[type=email],select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:100%}
+.note{font-size:13px;color:var(--muted)}
+footer{font-size:12px;color:var(--muted);text-align:center}
+
+.offer{display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:14px;background:linear-gradient(160deg,var(--surface),var(--bg));border:1px solid var(--line)}
+.offer-h{font-size:clamp(26px,5vw,34px)}
+.five{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.five li{padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:14px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;position:relative}
+.flow::before{content:"";position:absolute;left:7%;right:7%;top:27px;height:2px;background:var(--gold);opacity:.6}
+.st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative}
+.ico{width:56px;height:56px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);display:grid;place-items:center;position:relative;z-index:1}
+.ico svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.st:first-child .ico{background:var(--gold);border-color:var(--gold)}
+.st:first-child .ico svg{stroke:#fff}
+.st.st-opt .ico{border-style:dashed}
+.st b{font-size:12px;line-height:1.25;letter-spacing:-.01em}
+.st small{font-size:12px;color:var(--muted);line-height:1.3}
+.here{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+.here.soft{color:var(--muted)}
+@media (max-width:640px){
+  .flow{grid-template-columns:1fr;gap:14px}
+  .flow::before{left:27px;right:auto;top:28px;bottom:28px;width:2px;height:auto}
+  .st{flex-direction:row;align-items:center;text-align:left;gap:12px;flex-wrap:wrap}
+  .st b{font-size:15px}.st small{font-size:13px;flex-basis:100%;padding-left:68px;margin-top:-8px}
+  .st .here{flex-basis:100%;padding-left:68px;margin-top:-8px}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="steps" id="steps" aria-label="Avance">
+    <span data-s="0">Inicio</span><span data-s="1">Su empresa hoy</span><span data-s="2">Su resultado</span><span data-s="3">Su opinión</span>
+  </div>
+
+  <!-- Pantalla 0: introducción -->
+  <section id="s0" class="block">
+    <p class="eyebrow">Tesis MBA · Universidad de Chile</p>
+    <h1>¿Su empresa resistiría una caída de sus sistemas?</h1>
+    <div class="card">
+      <p class="hook">Mañana a las 9 se detiene su sistema principal. ¿Cuánto tiempo puede seguir vendiendo? ¿Qué les dice a sus clientes? ¿Quién decide qué hacer?</p>
+      <p>Este diagnóstico muestra qué tan preparada está su empresa para un ataque o una caída, y cuánto de su negocio queda expuesto.</p>
+      <ul class="plain">
+        <li>13 preguntas sobre cómo opera hoy su empresa.</li>
+        <li>Un resultado inmediato con sus principales riesgos.</li>
+        <li>5 preguntas breves sobre un servicio que los resuelve.</li>
+      </ul>
+      <p class="muted">Toma unos 5 minutos. Las respuestas son confidenciales y se usan solo en forma agregada para una tesis del MBA de la Universidad de Chile.</p>
+      <div class="row"><button class="btn" id="start" type="button">Comenzar</button></div>
+    </div>
+  </section>
+
+  <!-- Pantalla 1: preguntas -->
+  <section id="s1" class="block" hidden>
+    <div class="progress"><span class="note" id="ptext">0 de 13 respondidas</span><div class="bar"><i id="pbar"></i></div></div>
+    <p class="muted">Si existe pero nadie lo dejó por escrito, marque "Sí, pero no está escrito". Si no está seguro, marque "No lo sé".</p>
+    <div id="qs" class="block"></div>
+    <div class="row"><button class="btn" id="toResult" type="button" disabled>Ver mi resultado</button></div>
+  </section>
+
+  <!-- Pantalla 2: resultado y propuesta -->
+  <section id="s2" class="block" hidden>
+    <p class="eyebrow">Su resultado</p>
+    <p class="big" id="headline"></p>
+    <p id="subhead" class="muted"></p>
+    <div class="impacts" id="impacts"></div>
+    <div class="card"><h2>Lo que hoy queda expuesto</h2><div id="gaps"></div></div>
+    <div class="offer">
+      <p class="eyebrow">La propuesta</p>
+      <h2 class="offer-h">Ante cada riesgo, su empresa sabe qué hacer</h2>
+      <p class="muted">El Programa de Resiliencia Operacional instala un sistema de gestión de seguridad y continuidad que su propio equipo opera.</p>
+      <ul class="five"><li>Qué hacer</li><li>Quién lo hace</li><li>Cuándo</li><li>Cómo</li><li>Dónde</li></ul>
+      <h3>Cómo funciona</h3>
+      <ol class="flow"><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>Diagnóstico</b><small>Su mapa de riesgo</small><span class="here">Usted está aquí</span></li><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 11h7M8.5 15h5"/></svg></span><b>Levantamiento</b><small>Su punto de partida</small></li><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13l2 2 4-4"/></svg></span><b>Propuesta</b><small>Un plan a su medida</small></li><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></span><b>Construcción con IA</b><small>Su sistema base</small></li><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Validación experta</b><small>Revisado al 100%</small></li><li class="st"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19c.5-3.5 3-5 5.5-5s5 1.5 5.5 5M14.5 14.5c2.5-.3 5 .8 6 4"/></svg></span><b>Entrega y capacitación</b><small>Su equipo operando</small></li><li class="st st-opt"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><b>Acompañamiento</b><small>Todo al día</small><span class="here soft">Opcional</span></li></ol>
+      <p class="note">Alineado con las normas ISO 27001 e ISO 22301. Sin contratar personal nuevo.</p>
+    </div>
+    <div class="row"><button class="btn" id="toOpinion" type="button">Dar mi opinión</button><button class="btn ghost" id="back1" type="button">Cambiar respuestas</button></div>
+  </section>
+
+  <!-- Pantalla 3: opinión -->
+  <section id="s3" class="block" hidden>
+    <p class="eyebrow">Su opinión</p>
+    <h2>Si su empresa necesitara este servicio</h2>
+    <div class="q"><p>¿Contrataría un servicio de este estilo?</p><div class="opts" data-k="contrataria"><button class="opt" type="button" aria-pressed="false">Sí</button><button class="opt" type="button" aria-pressed="false">Puede ser</button><button class="opt" type="button" aria-pressed="false">No</button></div></div>
+    <div class="q"><p>¿Cuánto estaría dispuesto a pagar por este servicio?</p><div class="opts" data-k="pago"><button class="opt" type="button" aria-pressed="false">Nada</button><button class="opt" type="button" aria-pressed="false">Menos de UF 70</button><button class="opt" type="button" aria-pressed="false">Entre UF 70 y 100</button><button class="opt" type="button" aria-pressed="false">Entre UF 100 y 140</button><button class="opt" type="button" aria-pressed="false">Entre UF 140 y 180</button><button class="opt" type="button" aria-pressed="false">Más de UF 180</button></div></div>
+    <div class="q"><p>¿Qué plazo consideraría aceptable para implementar este servicio?</p><div class="opts" data-k="plazo"><button class="opt" type="button" aria-pressed="false">Entre 30 y 60 días</button><button class="opt" type="button" aria-pressed="false">Entre 60 y 90 días</button><button class="opt" type="button" aria-pressed="false">Entre 90 y 120 días</button><button class="opt" type="button" aria-pressed="false">Más de 120 días</button></div></div>
+    <div class="q"><p>Su cargo</p><div class="opts" data-k="cargo"><button class="opt" type="button" aria-pressed="false">Gerente General o dueño</button><button class="opt" type="button" aria-pressed="false">Gerente o subgerente TI</button><button class="opt" type="button" aria-pressed="false">Gerente o subgerente de otra área</button><button class="opt" type="button" aria-pressed="false">Jefe o encargado TI</button><button class="opt" type="button" aria-pressed="false">Jefe o encargado de seguridad o continuidad</button><button class="opt" type="button" aria-pressed="false">Otro</button></div></div>
+    <div class="q"><p>Sector de su empresa</p><div class="opts" data-k="sector"><button class="opt" type="button" aria-pressed="false">Salud</button><button class="opt" type="button" aria-pressed="false">Educación</button><button class="opt" type="button" aria-pressed="false">Transporte y logística</button><button class="opt" type="button" aria-pressed="false">Energía, agua o combustibles</button><button class="opt" type="button" aria-pressed="false">Retail y servicios</button><button class="opt" type="button" aria-pressed="false">Financiero</button><button class="opt" type="button" aria-pressed="false">Tecnología</button><button class="opt" type="button" aria-pressed="false">Otro</button></div></div>
+    <div class="q"><label class="f" for="correo">Su correo, si quiere que lo contactemos (opcional)
+      <input type="email" id="correo" autocomplete="email" placeholder="nombre@empresa.cl"></label></div>
+    <div class="row"><a class="btn" id="formLink" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar mis respuestas</a><button class="btn ghost" id="back2" type="button">Volver a mi resultado</button></div>
+    <p class="note" id="formNote">Responda las cinco preguntas para enviar.</p>
+  </section>
+
+  <!-- Pantalla 4: último paso -->
+  <section id="s4" class="block" hidden>
+    <h2>Último paso</h2>
+    <div class="card">
+      <p>Se abrió un formulario de Google con sus respuestas ya marcadas. Presione <b>Enviar</b> en ese formulario para completar el estudio.</p>
+      <p class="note">Si no se abrió, use este botón.</p>
+      <div class="row"><a class="btn" id="formLink2" href="#" target="_blank" rel="noopener">Abrir el formulario</a></div>
+    </div>
+    <p class="muted">Gracias por su tiempo. Su opinión es muy valiosa para este estudio.</p>
+  </section>
+
+  <footer>Tesis MBA · Universidad de Chile · Programa de Resiliencia Operacional TI</footer>
+</div>
+
+<script>
+(function(){
+  /* Conexión con Google Forms */
+  var FORM = {
+    base: "https://docs.google.com/forms/d/e/1FAIpQLScZDwrANe09snuA0a_a6rCV1FTbJp5xexp8wJymzfD6GG3inQ/viewform",
+    campos: { contrataria:"entry.856417524", pago:"entry.342069353", plazo:"entry.1409398076", cargo:"entry.1214122528", sector:"entry.425162502", correo:"entry.440673104", respuestas:"entry.377700838", resumen:"entry.2129211026" }
+  };
+
+  var IMPACTOS = {
+    dinero:{nombre:"Pérdidas económicas", dato:"Cada hora detenida son ventas que no entran, horas de equipo y proveedores para recuperar, y clientes que pueden no volver."},
+    operacion:{nombre:"Operación detenida", dato:"En Chile, solo el 44% de las empresas atacadas con ransomware volvió a operar por completo en una semana o menos (Sophos, 2026)."},
+    clientes:{nombre:"Clientes", dato:"Si la operación se detiene, los clientes lo notan primero, y los más grandes ya exigen seguridad a sus proveedores."},
+    reputacion:{nombre:"Reputación y sanciones", dato:"Un incidente con datos de clientes puede terminar en una sanción pública."}
+  };
+
+  var BLOQUES = [
+    {titulo:"Quién manda", sub:"Si hay una crisis, ¿quién toma las decisiones?", items:[
+      {id:"C01", pieza:"Responsable nombrado", q:"¿Hay una persona nombrada a cargo de la seguridad y la continuidad?", riesgo:"Ante un incidente nadie decide, y se improvisa.", fix:"Una persona nombrada, con funciones y autoridad por escrito.", sirve:"Que ante una crisis alguien decida en minutos, y que la gerencia sepa a quién pedir cuentas.", imp:"operacion"},
+      {id:"C02", pieza:"Política de seguridad y continuidad", q:"¿Existe una política de seguridad y continuidad aprobada por la gerencia?", riesgo:"Cada persona actúa a su criterio.", fix:"Reglas simples aprobadas por la gerencia, sobre claves, correo, datos de clientes y qué hacer si la operación se detiene, comunicadas a todo el personal.", sirve:"Que todos sepan qué está permitido, y poder mostrarle a un cliente que su empresa tiene reglas.", imp:"reputacion"},
+      {id:"G01", pieza:"Revisión de la gerencia", q:"¿La gerencia revisa al menos una vez al año cómo están la seguridad y la continuidad?", riesgo:"Nadie sabe si lo que se hizo sigue funcionando.", fix:"Un informe trimestral de una página y una revisión anual con la gerencia.", sirve:"Decidir con información y mantener el sistema vigente en el tiempo.", imp:"reputacion"}
+    ]},
+    {titulo:"Qué protege", sub:"¿Sabe qué es lo más valioso de su operación y cómo cuidarlo?", items:[
+      {id:"C03", pieza:"Sistemas críticos identificados", q:"¿Tienen una lista de los sistemas sin los que no pueden vender ni atender?", riesgo:"Se protege lo secundario y lo importante queda expuesto.", fix:"La lista de sistemas que detienen la venta, cada uno con su responsable.", sirve:"Concentrar la inversión en lo que de verdad detiene el negocio.", imp:"operacion"},
+      {id:"C04", pieza:"Riesgos y su plan", q:"¿La gerencia aprobó qué hacer frente a cada uno de sus principales riesgos tecnológicos?", riesgo:"Un riesgo conocido se vuelve un incidente sin respuesta.", fix:"Sus riesgos ordenados por gravedad, cada uno con acción, responsable y plazo.", sirve:"Decidir dónde invertir con datos, saber qué riesgos acepta y cómo actuar frente a cada uno.", imp:"dinero"},
+      {id:"C11", pieza:"Proveedores críticos", q:"¿Sus contratos con proveedores críticos fijan requisitos de seguridad y tiempos de respuesta?", riesgo:"Si un proveedor falla, su negocio se detiene y no tiene compromisos que exigirle.", fix:"Sus proveedores críticos y lo que se les exige por contrato, como tiempos de respuesta y aviso de incidentes.", sirve:"Saber qué esperar si un proveedor falla, y tener una alternativa.", imp:"clientes"},
+      {id:"C12", pieza:"Control de accesos", q:"¿Se quitan los accesos el mismo día en que alguien deja la empresa?", riesgo:"Un ex empleado puede seguir entrando a sus sistemas.", fix:"Una regla de altas y bajas de accesos el mismo día, y clave más código en los sistemas críticos.", sirve:"Que solo entre quien debe, y que una clave robada no abra su empresa.", imp:"reputacion"},
+      {id:"C09", pieza:"Personal preparado", q:"¿El personal recibió capacitación el último año para reconocer correos falsos?", riesgo:"Un correo engañoso basta para entrar a la empresa.", fix:"Capacitación corta y periódica, y una forma simple de reportar un correo sospechoso.", sirve:"Que el personal pase de ser la puerta de entrada a ser la primera alerta, mitigando la vía de entrada más frecuente de los ciberataques.", imp:"dinero"}
+    ]},
+    {titulo:"Cómo responde", sub:"Cuando algo pasa, ¿qué hace su empresa en la primera hora?", items:[
+      {id:"C10", pieza:"Respuesta a incidentes", q:"¿Está definido qué hacer, a quién avisar y en cuánto tiempo ante un ataque o una filtración?", riesgo:"El incidente se detecta tarde y crece.", fix:"Quién avisa, a quién y en cuánto tiempo, incluidos clientes y autoridad cuando la ley lo exige.", sirve:"Contener el daño antes, y cumplir los plazos de aviso.", imp:"reputacion"},
+      {id:"C08", pieza:"Plan de continuidad", q:"¿Saben cómo seguir atendiendo a sus clientes mientras los sistemas están caídos?", riesgo:"La operación se detiene y los clientes lo notan.", fix:"Una forma alternativa de seguir atendiendo mientras se recupera la tecnología.", sirve:"Que sus clientes sigan siendo atendidos y la venta no se detenga del todo.", imp:"clientes"}
+    ]},
+    {titulo:"Cómo se recupera", sub:"Después de la caída, ¿cuánto tarda en volver a operar?", items:[
+      {id:"C06", pieza:"Tiempo que tolera cada proceso", q:"¿Saben cuántas horas puede estar detenido cada proceso crítico, como vender o despachar, antes de que el daño sea grave?", riesgo:"No sabe cuánto le cuesta una caída ni qué recuperar primero.", fix:"Cuántas horas aguanta cada proceso crítico y cuál se recupera primero.", sirve:"Saber cuánto le cuesta una caída, y recuperar según lo que pide el negocio.", imp:"dinero"},
+      {id:"C07", pieza:"Recuperación probada", q:"¿Probaron en el último año que pueden recuperar sus sistemas críticos?", riesgo:"Descubre que el plan falla el día que lo necesita.", fix:"Un plan de recuperación ensayado una vez al año, con su resultado registrado.", sirve:"Saber que puede volver a operar a tiempo, antes de que llegue la crisis.", imp:"operacion"},
+      {id:"C14", pieza:"Respaldos probados", q:"¿Restauraron un respaldo completo en el último año para comprobar que funciona?", riesgo:"Puede perder información que creía respaldada.", fix:"Qué respaldar y cada cuánto, con pruebas de restauración agendadas y registradas.", sirve:"Tener certeza de recuperar su información ante un ataque, sin pagar un rescate.", imp:"dinero"}
+    ]}
+  ];
+  var TODOS = []; BLOQUES.forEach(function(b){ b.items.forEach(function(i){ TODOS.push(i); }); });
+  var OPC = [{v:"S",t:"Sí, escrito o probado"},{v:"P",t:"Sí, pero no está escrito"},{v:"N",t:"No"},{v:"X",t:"No lo sé"}];
+  var resp = {}, op = {};
+
+  function $(id){ return document.getElementById(id); }
+  function show(n){
+    for (var i=0;i<5;i++){ $("s"+i).hidden = (i!==n); }
+    var tabs = document.querySelectorAll("#steps span");
+    for (var j=0;j<tabs.length;j++){ var s=+tabs[j].dataset.s; tabs[j].className = s===Math.min(n,3) ? "on" : (s<n ? "done" : ""); }
+    window.scrollTo(0,0);
+  }
+
+  /* Construye las preguntas */
+  var qs = $("qs");
+  BLOQUES.forEach(function(b){
+    var bl = document.createElement("div"); bl.className="block";
+    var h = document.createElement("div"); h.className="block-head";
+    h.innerHTML = "<h3></h3><p class='muted'></p>";
+    h.querySelector("h3").textContent = b.titulo; h.querySelector("p").textContent = b.sub;
+    bl.appendChild(h);
+    b.items.forEach(function(it){
+      var q = document.createElement("div"); q.className="q";
+      var p = document.createElement("p"); p.textContent = it.q; q.appendChild(p);
+      var o = document.createElement("div"); o.className="opts"; o.setAttribute("role","group"); o.setAttribute("aria-label", it.q);
+      OPC.forEach(function(c){
+        var bt = document.createElement("button"); bt.type="button"; bt.className="opt"; bt.textContent=c.t; bt.setAttribute("aria-pressed","false");
+        bt.addEventListener("click", function(){
+          resp[it.id]=c.v;
+          var all=o.querySelectorAll(".opt"); for (var k=0;k<all.length;k++) all[k].setAttribute("aria-pressed", all[k]===bt?"true":"false");
+          progreso();
+        });
+        o.appendChild(bt);
+      });
+      q.appendChild(o); bl.appendChild(q);
+    });
+    qs.appendChild(bl);
+  });
+
+  function progreso(){
+    var n = Object.keys(resp).length;
+    $("ptext").textContent = n+" de "+TODOS.length+" respondidas";
+    $("pbar").style.width = (100*n/TODOS.length)+"%";
+    $("toResult").disabled = n < TODOS.length;
+  }
+
+  function peso(v){ return v==="S"?0:(v==="P"?0.5:1); }
+  function nivel(p,t){ if (!t) return "baja"; var r=p/t; return r>=0.67?"alta":(r>=0.34?"media":"baja"); }
+  function linea(cls,et,tx){ var p=document.createElement("p"); p.className=cls; var b=document.createElement("b"); b.textContent=et+" "; p.appendChild(b); p.appendChild(document.createTextNode(tx)); return p; }
+
+  function resultado(){
+    var pend = TODOS.filter(function(i){ return resp[i.id]==="N"||resp[i.id]==="X"; });
+    var medias = TODOS.filter(function(i){ return resp[i.id]==="P"; });
+    var nosabe = TODOS.filter(function(i){ return resp[i.id]==="X"; }).length;
+    var porImp = {}; Object.keys(IMPACTOS).forEach(function(k){ porImp[k]={t:0,p:0,n:0}; });
+    TODOS.forEach(function(i){ var w=peso(resp[i.id]); porImp[i.imp].t++; porImp[i.imp].p+=w; if (w>0) porImp[i.imp].n++; });
+    var orden = Object.keys(IMPACTOS).sort(function(a,b){ return (porImp[b].p/porImp[b].t)-(porImp[a].p/porImp[a].t); });
+    var mayor = orden[0];
+    var abiertos = pend.length + medias.length;
+
+    var head;
+    if (!abiertos) head = "Su empresa tiene sus "+TODOS.length+" protecciones en orden";
+    else if (!medias.length) head = "Su empresa tiene "+pend.length+" de "+TODOS.length+" protecciones pendientes";
+    else if (!pend.length) head = "Su empresa tiene "+medias.length+" de "+TODOS.length+" protecciones a medias";
+    else head = "Su empresa tiene "+pend.length+" protecciones pendientes y "+medias.length+" a medias, de "+TODOS.length;
+    $("headline").textContent = head;
+    var sub = !abiertos ? "Sus respuestas muestran un sistema de gestión maduro." : "Su mayor exposición está en "+IMPACTOS[mayor].nombre.toLowerCase()+". "+IMPACTOS[mayor].dato;
+    if (nosabe>0) sub += " En "+nosabe+(nosabe===1?" punto":" puntos")+" no sabe cómo está, y lo que no se conoce no se puede gestionar.";
+    $("subhead").textContent = sub;
+
+    var imp = $("impacts"); imp.innerHTML="";
+    orden.forEach(function(k){
+      var d=porImp[k], lv=nivel(d.p,d.t);
+      var el=document.createElement("div"); el.className="imp";
+      el.innerHTML="<b></b><span class='lvl'></span><small></small>";
+      el.querySelector("b").textContent=IMPACTOS[k].nombre;
+      var l=el.querySelector(".lvl"); l.className="lvl "+lv; l.textContent="Exposición "+lv;
+      el.querySelector("small").textContent=d.n+" de "+d.t+" por resolver";
+      imp.appendChild(el);
+    });
+
+    var lista = TODOS.filter(function(i){ return resp[i.id]!=="S"; }).sort(function(a,b){
+      var d = peso(resp[b.id])-peso(resp[a.id]); if (d) return d;
+      return orden.indexOf(a.imp)-orden.indexOf(b.imp);
+    });
+    var g=$("gaps"); g.innerHTML="";
+    if (!lista.length){ var ok=document.createElement("p"); ok.textContent="No quedan protecciones por resolver."; g.appendChild(ok); }
+    function item(i){
+      var d=document.createElement("div"); d.className="gap";
+      var t=document.createElement("span"); t.className="tag"; t.textContent=IMPACTOS[i.imp].nombre; d.appendChild(t);
+      var n=document.createElement("span"); n.className="name";
+      var est = resp[i.id]==="X"?" (no lo sabe)":(resp[i.id]==="P"?" (a medias, sin escribir)":"");
+      n.textContent=i.pieza+est; d.appendChild(n);
+      d.appendChild(linea("risk","Hoy.",i.riesgo));
+      d.appendChild(linea("fix","El Programa deja.",i.fix));
+      d.appendChild(linea("use","Le sirve para.",i.sirve));
+      return d;
+    }
+    lista.slice(0,3).forEach(function(i){ g.appendChild(item(i)); });
+    if (lista.length>3){
+      var det=document.createElement("details"); var sm=document.createElement("summary");
+      var r=lista.length-3; sm.textContent="Ver "+(r===1?"la otra":"las otras "+r);
+      det.appendChild(sm); lista.slice(3).forEach(function(i){ det.appendChild(item(i)); }); g.appendChild(det);
+    }
+    op.resumen = pend.length+" protecciones pendientes y "+medias.length+" a medias, de "+TODOS.length+". Mayor exposición en "+IMPACTOS[mayor].nombre.toLowerCase()+".";
+  }
+
+  var CLAVES = ["contrataria","pago","plazo","cargo","sector"];
+  var grupos = document.querySelectorAll("#s3 .opts");
+  for (var gi=0; gi<grupos.length; gi++){ (function(o){
+    var bts=o.querySelectorAll(".opt");
+    for (var k=0;k<bts.length;k++){ bts[k].addEventListener("click", function(ev){
+      for (var m=0;m<bts.length;m++) bts[m].setAttribute("aria-pressed", bts[m]===ev.currentTarget?"true":"false");
+      op[o.dataset.k]=ev.currentTarget.textContent; enlace();
+    }); }
+  })(grupos[gi]); }
+  $("correo").addEventListener("input", enlace);
+
+  function enlace(){
+    var ETQ = {S:"Sí", P:"Sí, sin escribir", N:"No", X:"No lo sé"};
+    var datos = { respuestas: TODOS.map(function(i){ return i.pieza+": "+ETQ[resp[i.id]]; }).join("; "), resumen: op.resumen, correo: $("correo").value };
+    CLAVES.forEach(function(k){ datos[k]=op[k]||""; });
+    var completo = CLAVES.every(function(k){ return op[k]; });
+    var url = FORM.base+"?usp=pp_url&"+Object.keys(datos).filter(function(k){ return datos[k]; }).map(function(k){ return encodeURIComponent(FORM.campos[k])+"="+encodeURIComponent(datos[k]); }).join("&");
+    var a=$("formLink");
+    if (completo){ a.href=url; a.removeAttribute("aria-disabled"); $("formNote").textContent="Se abre el formulario de Google con sus respuestas. Solo presione Enviar."; }
+    else { a.href="#"; a.setAttribute("aria-disabled","true"); $("formNote").textContent="Responda las cinco preguntas para enviar."; }
+    $("formLink2").href = completo ? url : "#";
+  }
+  $("formLink").addEventListener("click", function(){ if (!$("formLink").hasAttribute("aria-disabled")) setTimeout(function(){ show(4); }, 300); });
+
+  $("start").addEventListener("click", function(){ show(1); });
+  $("toResult").addEventListener("click", function(){ resultado(); enlace(); show(2); });
+  $("toOpinion").addEventListener("click", function(){ show(3); });
+  $("back2").addEventListener("click", function(){ show(2); });
+  $("back1").addEventListener("click", function(){ show(1); });
+  show(0);
+})();
+</script>
+</body>
+</html>
